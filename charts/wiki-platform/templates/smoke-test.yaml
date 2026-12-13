@@ -1,0 +1,25 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ include "wiki.fullname" . }}-smoke-test
+  annotations:
+    helm.sh/hook: post-install,post-upgrade
+    helm.sh/hook-delete-policy: before-hook-creation,hook-succeeded
+    argocd.argoproj.io/hook: PostSync
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation,HookSucceeded
+spec:
+  backoffLimit: 2
+  activeDeadlineSeconds: 300
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: smoke-test
+          image: curlimages/curl:8.12.1
+          command:
+            - sh
+            - -c
+            - |
+              curl --fail --retry 20 --retry-delay 5 \
+                --retry-connrefused \
+                http://{{ include "wiki.fullname" . }}:{{ .Values.service.port }}/healthz

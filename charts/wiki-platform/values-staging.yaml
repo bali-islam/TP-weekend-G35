@@ -1,0 +1,17 @@
+replicaCount: 1
+
+ha: false
+
+ingress:
+  host: wiki-staging.tp.local
+
+postgresql:
+  enabled: true
+  persistence:
+    size: 1Gi
+
+backup:
+  enabled: false
+
+networkPolicy:
+  enabled: false

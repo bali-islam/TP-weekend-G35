@@ -1,0 +1,4 @@
+*.tgz
+.env
+*.sql
+*.sql.gz

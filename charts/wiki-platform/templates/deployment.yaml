@@ -1,0 +1,82 @@
+{{- $db := .Values.externalDatabase }}
+{{- if .Values.postgresql.enabled }}
+{{- $db = .Values.postgresql.auth }}
+{{- end }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "wiki.fullname" . }}
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      {{- include "wiki.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "wiki.selectorLabels" . | nindent 8 }}
+        db-access: "true"
+    spec:
+      initContainers:
+        - name: wait-postgresql
+          image: postgres:16-alpine
+          command:
+            - sh
+            - -c
+            - |
+              until pg_isready -h "$DB_HOST" -p "$DB_PORT"; do
+                echo "Attente de PostgreSQL..."
+                sleep 5
+              done
+          env:
+            - name: DB_HOST
+              value: {{ include "wiki.dbHost" . | quote }}
+            - name: DB_PORT
+              value: {{ if .Values.postgresql.enabled }}"5432"{{ else }}{{ .Values.externalDatabase.port | quote }}{{ end }}
+      containers:
+        - name: wiki
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports:
+            - name: http
+              containerPort: 3000
+          env:
+            - name: DB_TYPE
+              value: postgres
+            - name: DB_HOST
+              value: {{ include "wiki.dbHost" . | quote }}
+            - name: DB_PORT
+              value: {{ if .Values.postgresql.enabled }}"5432"{{ else }}{{ .Values.externalDatabase.port | quote }}{{ end }}
+            - name: DB_USER
+              value: {{ $db.username | quote }}
+            - name: DB_NAME
+              value: {{ $db.database | quote }}
+            - name: DB_PASS
+              valueFrom:
+                secretKeyRef:
+                  name: {{ $db.existingSecret | quote }}
+                  key: {{ $db.secretKey | quote }}
+            {{- if .Values.ha }}
+            - name: HA_ACTIVE
+              value: "true"
+            {{- end }}
+          startupProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 10
+            failureThreshold: 30
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 20
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
