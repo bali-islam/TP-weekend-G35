@@ -33,4 +33,4 @@ backup:
     size: 2Gi
 
 networkPolicy:
-  enabled: false
+  enabled: true
