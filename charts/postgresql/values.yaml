@@ -1,0 +1,21 @@
+image:
+  repository: postgres
+  pullPolicy: IfNotPresent
+
+auth:
+  username: wiki
+  database: wiki
+  existingSecret: wiki-db
+  secretKey: password
+
+persistence:
+  size: 1Gi
+  storageClass: local-path
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 256Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi
