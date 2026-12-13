@@ -1,0 +1,27 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: wiki
+  namespace: argocd
+spec:
+  description: Projet Wiki.js staging et production
+
+  sourceRepos:
+    - https://github.com/bali-islam/TP-weekend-G35.git
+
+  destinations:
+    - namespace: wiki-staging
+      server: https://kubernetes.default.svc
+    - namespace: wiki-prod
+      server: https://kubernetes.default.svc
+
+  clusterResourceWhitelist: []
+
+  namespaceResourceBlacklist:
+    - group: ""
+      kind: ResourceQuota
+    - group: ""
+      kind: LimitRange
+
+  orphanedResources:
+    warn: true
