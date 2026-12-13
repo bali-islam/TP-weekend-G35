@@ -31,7 +31,8 @@ Parce que Helm génère les manifests et Argo CD gère le déploiement.
 
 ### 7. À quoi sert AppProject ?
 Pour limiter les dépôts, les namespaces et les ressources autorisés.
-Dans mon cas, le namespace default est interdit.
+Dans mon cas, seuls wiki-staging et wiki-prod sont autorisés.
+J'ai testé la création d'une application dans le namespace default et Argo CD a refusé la création.
 
 ### 8. Pourquoi sauvegarder en dehors du cluster ?
 Si le cluster est perdu, la sauvegarde peut aussi être perdue.
