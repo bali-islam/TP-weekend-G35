@@ -1,0 +1,31 @@
+{{- if .Values.backup.enabled }}
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ include "wiki.fullname" . }}-backup-init
+  annotations:
+    argocd.argoproj.io/hook: Sync
+    argocd.argoproj.io/sync-wave: "2"
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation,HookSucceeded
+spec:
+  backoffLimit: 2
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: init-backup
+          image: busybox:1.36
+          command:
+            - sh
+            - -c
+            - |
+              ls -la /backup
+              echo "Volume de sauvegarde initialise"
+          volumeMounts:
+            - name: backup
+              mountPath: /backup
+      volumes:
+        - name: backup
+          persistentVolumeClaim:
+            claimName: {{ include "wiki.fullname" . }}-backup
+{{- end }}
